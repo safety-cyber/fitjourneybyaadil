@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fit Journey by Aadil — Train. Eat. Track.</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14151A">
+<meta name="description" content="Goal-based diet, workout, and progress tracking for every stage of a fitness journey.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fit Journey">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14151A;
+    --surface:#1B1D23;
+    --surface-2:#22252C;
+    --paper:#ECEDF0;
+    --paper-dim:#9A9DA8;
+    --rust:#F0933D;
+    --rust-dim:#C9752A;
+    --sage:#5FBFA3;
+    --amethyst:#8B98F5;
+    --ruby:#C9CDD6;
+    --ondark:#14151A;
+    --line: rgba(236,237,240,0.12);
+    --shadow: 0 20px 44px rgba(0,0,0,0.5);
+    --display: 'Oswald', sans-serif;
+    --body: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    background-image:
+      radial-gradient(circle at 12% 6%, rgba(240,147,61,0.12), transparent 42%),
+      radial-gradient(circle at 88% 14%, rgba(95,191,163,0.08), transparent 38%),
+      radial-gradient(circle at 80% 94%, rgba(139,152,245,0.08), transparent 42%);
+    color:var(--paper);
+    font-family:var(--body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  h1,h2,h3,h4{font-family:var(--display);text-transform:uppercase;letter-spacing:0.02em;margin:0;font-weight:600;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--rust);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--rust);display:inline-block;}
+
+  /* NAV */
+  header.topnav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(20,21,26,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topnav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 24px;max-width:1120px;margin:0 auto;
+  }
+  .brand{
+    font-family:var(--display);font-size:22px;letter-spacing:0.03em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand .bar{
+    width:26px;height:10px;border:2px solid var(--rust);border-radius:2px;position:relative;
+    box-shadow:0 0 10px rgba(240,147,61,0.35);
+  }
+  .brand .bar::before,.brand .bar::after{
+    content:"";position:absolute;top:-4px;width:4px;height:18px;background:var(--paper);border-radius:1px;
+  }
+  .brand .bar::before{left:-8px;}
+  .brand .bar::after{right:-8px;}
+  nav.links{display:flex;gap:28px;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:0.08em;}
+  nav.links a{text-decoration:none;color:var(--paper-dim);border-bottom:1px solid transparent;padding-bottom:3px;transition:color .2s, border-color .2s;}
+  nav.links a:hover, nav.links a:focus-visible{color:var(--paper);border-color:var(--rust);}
+  .navtoggle{display:none;background:none;border:1px solid var(--line);color:var(--paper);width:40px;height:40px;border-radius:6px;font-size:18px;}
+
+  /* HERO */
+  .hero{
+    padding:88px 0 64px;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(40px,6vw,68px);
+    line-height:0.98;
+    color:var(--paper);
+  }
+  .hero h1 span{color:var(--rust);}
+  .hero p.lede{
+    font-size:17px;color:var(--paper-dim);max-width:46ch;margin:20px 0 28px;
+  }
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:0.08em;
+    padding:14px 22px;border-radius:6px;border:1px solid transparent;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .15s, background .2s, border-color .2s;
+  }
+  .btn-primary{background:var(--rust);color:var(--ondark);}
+  .btn-primary:hover{transform:translateY(-2px);background:var(--rust-dim);}
+  .btn-ghost{border-color:var(--line);color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--rust);transform:translateY(-2px);}
+
+  /* BARBELL SIGNATURE */
+  .rig{
+    display:flex;flex-direction:column;align-items:center;gap:18px;
+  }
+  .barbell{width:100%;max-width:380px;}
+  .rig-caption{font-family:var(--mono);font-size:12px;color:var(--paper-dim);text-align:center;}
+  .rig-caption b{color:var(--rust);}
+
+  /* SECTION shells */
+  section{padding:72px 0;border-top:1px solid var(--line);}
+  .sec-head{margin-bottom:36px;max-width:640px;}
+  .sec-head h2{font-size:clamp(28px,4vw,40px);margin-top:10px;color:var(--paper);}
+  .sec-head p{color:var(--paper-dim);margin-top:12px;}
+
+  /* GOAL CARDS */
+  .goal-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:14px;
+  }
+  .goal-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:20px 16px;cursor:pointer;text-align:left;color:var(--paper);
+    transition:border-color .2s, transform .15s, background .2s;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .goal-card .gnum{font-family:var(--mono);font-size:11px;color:var(--paper-dim);}
+  .goal-card h4{font-size:16px;letter-spacing:0.01em;}
+  .goal-card p{font-size:12.5px;color:var(--paper-dim);margin:0;line-height:1.4;}
+  .goal-card:hover{transform:translateY(-3px);border-color:var(--sage);}
+  .goal-card.active{background:linear-gradient(160deg, var(--surface-2), var(--surface));border-color:var(--rust);box-shadow:var(--shadow), 0 0 0 1px rgba(240,147,61,0.22) inset;}
+  .goal-card.active .gnum{color:var(--rust);}
+
+  /* CALCULATOR */
+  .calc-panel{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  .calc-form{padding:36px;border-right:1px solid var(--line);}
+  .calc-form .field{margin-bottom:18px;}
+  .calc-form label{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--paper-dim);margin-bottom:8px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  input[type=number], select{
+    width:100%;padding:12px 14px;background:var(--ink);border:1px solid var(--line);border-radius:7px;
+    color:var(--paper);font-family:var(--body);font-size:14px;
+  }
+  input[type=number]:focus, select:focus{outline:2px solid var(--rust);outline-offset:1px;border-color:var(--rust);}
+  .segmented{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;}
+  .segmented button{
+    flex:1;background:var(--ink);color:var(--paper-dim);border:none;padding:10px 8px;font-family:var(--mono);font-size:12px;cursor:pointer;
+    border-right:1px solid var(--line);
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.on{background:var(--rust);color:var(--ondark);}
+
+  .calc-results{padding:36px;display:flex;flex-direction:column;gap:20px;justify-content:center;}
+  .stat-row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:14px;}
+  .stat-row .k{font-family:var(--mono);font-size:12px;color:var(--paper-dim);text-transform:uppercase;letter-spacing:0.06em;}
+  .stat-row .v{font-family:var(--mono);font-size:22px;color:var(--paper);}
+  .stat-row .v small{font-size:12px;color:var(--sage);margin-left:6px;}
+  .bmi-tag{
+    align-self:flex-start;font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:20px;
+    background:rgba(240,147,61,0.12);color:var(--rust);border:1px solid rgba(240,147,61,0.32);
+  }
+
+  /* DIET + WORKOUT tabs shared */
+  .toggle-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+  .pill{
+    font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:0.06em;
+    padding:9px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--paper-dim);cursor:pointer;
+    transition:all .2s;
+  }
+  .pill.on{background:var(--sage);color:var(--ink);border-color:var(--sage);}
+
+  .meal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .meal-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;}
+  .meal-card .mtime{font-family:var(--mono);font-size:11px;color:var(--rust);text-transform:uppercase;letter-spacing:0.08em;}
+  .meal-card h4{margin-top:8px;font-size:15px;}
+  .meal-card ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--paper-dim);}
+  .meal-card li{margin-bottom:4px;}
+
+  .macro-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:22px 0 10px;border:1px solid var(--line);}
+  .macro-bar span{display:block;height:100%;}
+  .macro-legend{display:flex;gap:22px;font-family:var(--mono);font-size:12px;color:var(--paper-dim);flex-wrap:wrap;}
+  .macro-legend .dot{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px;}
+
+  /* WORKOUT */
+  .split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+  .day-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;}
+  .day-card .dlabel{font-family:var(--mono);font-size:11px;color:var(--sage);text-transform:uppercase;letter-spacing:0.06em;}
+  .day-card h4{margin:8px 0 10px;font-size:15px;}
+  .day-card ul{margin:0;padding-left:16px;font-size:13px;color:var(--paper-dim);}
+  .day-card li{margin-bottom:5px;}
+  .day-card.rest{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--paper-dim);font-family:var(--mono);font-size:12px;background:transparent;border-style:dashed;}
+
+  /* PROGRESS */
+  .progress-panel{
+    display:grid;grid-template-columns:1fr 1.4fr;gap:0;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  .progress-form{padding:32px;border-right:1px solid var(--line);}
+  .progress-form .field{margin-bottom:16px;}
+  .log-list{margin-top:18px;max-height:180px;overflow-y:auto;font-family:var(--mono);font-size:12px;color:var(--paper-dim);}
+  .log-list div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);}
+  .chart-wrap{padding:32px;display:flex;flex-direction:column;}
+  .chart-wrap svg{width:100%;height:220px;}
+  .empty-state{color:var(--paper-dim);font-family:var(--mono);font-size:13px;text-align:center;padding:60px 20px;}
+
+  /* TIPS */
+  .tips-strip{
+    display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;
+  }
+  .tip-card{
+    min-width:260px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;
+    border-left:3px solid var(--rust);
+  }
+  .tip-card .tnum{font-family:var(--mono);font-size:11px;color:inherit;}
+  .tip-card p{margin:10px 0 0;font-size:13.5px;color:var(--paper-dim);}
+
+  footer{
+    padding:40px 0;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;color:var(--paper-dim);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  }
+
+  @media (max-width: 880px){
+    nav.links{display:none;}
+    .navtoggle{display:block;}
+    .hero{grid-template-columns:1fr;padding-top:48px;}
+    .goal-grid{grid-template-columns:repeat(2,1fr);}
+    .calc-panel, .progress-panel{grid-template-columns:1fr;}
+    .calc-form{border-right:none;border-bottom:1px solid var(--line);}
+    .progress-form{border-right:none;border-bottom:1px solid var(--line);}
+    .meal-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width: 520px){
+    .goal-grid{grid-template-columns:1fr 1fr;}
+    .meal-grid{grid-template-columns:1fr;}
+    .field-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="topnav-inner">
+    <div class="brand"><span class="bar"></span> FIT JOURNEY BY AADIL</div>
+    <nav class="links">
+      <a href="#goals">Goal</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#diet">Diet</a>
+      <a href="#workout">Training</a>
+      <a href="#progress">Progress</a>
+    </nav>
+    <button class="navtoggle" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero" style="border-top:none;">
+    <div>
+      <div class="eyebrow">No two journeys load the same</div>
+      <h1>Pick your goal.<br>The plan <span>loads itself.</span></h1>
+      <p class="lede">One place for the whole fitness journey — losing fat, gaining weight, building muscle, or just finally sticking with the gym. Set your goal once and your calories, meals, and training all adjust to match it.</p>
+      <div class="hero-ctas">
+        <a href="#goals" class="btn btn-primary">Set my goal →</a>
+        <a href="#calculator" class="btn btn-ghost">Just calculate calories</a>
+      </div>
+    </div>
+    <div class="rig">
+      <svg class="barbell" id="barbellSvg" viewBox="0 0 380 160" xmlns="http://www.w3.org/2000/svg">
+        <line x1="30" y1="80" x2="350" y2="80" stroke="#8a8477" stroke-width="6" stroke-linecap="round"/>
+        <g id="plateSetL"></g>
+        <g id="plateSetR"></g>
+      </svg>
+      <div class="rig-caption">Bar loads as you choose a goal below — currently <b id="rigGoalLabel">unloaded</b></div>
+    </div>
+  </section>
+
+  <section id="goals">
+    <div class="sec-head">
+      <div class="eyebrow">Step 01</div>
+      <h2>What are you training for?</h2>
+      <p>Every calculator, meal, and workout below reacts to this choice. Switch anytime — nothing is locked in.</p>
+    </div>
+    <div class="goal-grid" id="goalGrid"></div>
+  </section>
+
+  <section id="calculator">
+    <div class="sec-head">
+      <div class="eyebrow">Step 02</div>
+      <h2>Know your numbers</h2>
+      <p>BMI tells you where you stand. BMR and your daily target tell you what to actually do about it, tuned to the goal you picked above.</p>
+    </div>
+    <div class="calc-panel">
+      <div class="calc-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" value="28" min="10" max="90">
+          </div>
+          <div class="field">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" value="70" min="30" max="250">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" value="170" min="120" max="230">
+          </div>
+          <div class="field">
+            <label>Sex</label>
+            <div class="segmented" id="sexSeg">
+              <button data-val="male" class="on">Male</button>
+              <button data-val="female">Female</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="activity">Activity level</label>
+          <select id="activity">
+            <option value="1.2">Sedentary — desk job, little exercise</option>
+            <option value="1.375" selected>Light — 1-3 workouts/week</option>
+            <option value="1.55">Moderate — 3-5 workouts/week</option>
+            <option value="1.725">Heavy — 6-7 workouts/week</option>
+            <option value="1.9">Athlete — physical job + training</option>
+          </select>
+        </div>
+      </div>
+      <div class="calc-results">
+        <div class="stat-row"><span class="k">BMI</span><span class="v" id="outBmi">—</span></div>
+        <div class="bmi-tag" id="bmiTag">enter your numbers</div>
+        <div class="stat-row"><span class="k">BMR</span><span class="v" id="outBmr">— <small>kcal/day</small></span></div>
+        <div class="stat-row"><span class="k">Maintenance (TDEE)</span><span class="v" id="outTdee">— <small>kcal/day</small></span></div>
+        <div class="stat-row"><span class="k" id="targetLabel">Target for goal</span><span class="v" id="outTarget">— <small>kcal/day</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="diet">
+    <div class="sec-head">
+      <div class="eyebrow">Step 03</div>
+      <h2>Eat for the goal, not the guesswork</h2>
+      <p>A sample day matched to your calorie target above. Swap between veg and non-veg any time.</p>
+    </div>
+    <div class="toggle-row" id="dietToggle">
+      <button class="pill on" data-diet="nonveg">Non-veg</button>
+      <button class="pill" data-diet="veg">Vegetarian</button>
+    </div>
+    <div class="macro-bar" id="macroBar"></div>
+    <div class="macro-legend" id="macroLegend"></div>
+    <div class="meal-grid" id="mealGrid" style="margin-top:26px;"></div>
+  </section>
+
+  <section id="workout">
+    <div class="sec-head">
+      <div class="eyebrow">Step 04</div>
+      <h2>Train with a plan, not a guess</h2>
+      <p>Weekly split built for your goal. Choose your level to adjust volume and intensity.</p>
+    </div>
+    <div class="toggle-row" id="levelToggle">
+      <button class="pill on" data-level="beginner">Beginner</button>
+      <button class="pill" data-level="intermediate">Intermediate</button>
+      <button class="pill" data-level="advanced">Advanced</button>
+    </div>
+    <div class="split-grid" id="splitGrid"></div>
+  </section>
+
+  <section id="progress">
+    <div class="sec-head">
+      <div class="eyebrow">Step 05</div>
+      <h2>Log the number. Watch the line move.</h2>
+      <p>Track weight over time. This session only — refresh clears it, so screenshot your line before you go.</p>
+    </div>
+    <div class="progress-panel">
+      <div class="progress-form">
+        <div class="field">
+          <label for="logDate">Date</label>
+          <input type="date" id="logDate" style="width:100%;padding:12px 14px;background:var(--ink);border:1px solid var(--line);border-radius:7px;color:var(--paper);font-family:var(--body);font-size:14px;">
+        </div>
+        <div class="field">
+          <label for="logWeight">Weight (kg)</label>
+          <input type="number" id="logWeight" placeholder="e.g. 69.4" step="0.1">
+        </div>
+        <button class="btn btn-primary" id="addLog" style="width:100%;justify-content:center;">Add entry</button>
+        <div class="log-list" id="logList"></div>
+      </div>
+      <div class="chart-wrap">
+        <div id="chartHolder"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="border-bottom:1px solid var(--line);">
+    <div class="sec-head">
+      <div class="eyebrow">Keep in mind</div>
+      <h2>Small rules that outlast motivation</h2>
+    </div>
+    <div class="tips-strip" id="tipsStrip"></div>
+  </section>
+
+  <footer>
+    <div>FIT JOURNEY BY AADIL — built for the whole journey, not just the workout.</div>
+    <div>Not medical advice. Check with a doctor before major diet or training changes.</div>
+  </footer>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const GOALS = {
+  loss: {
+    label:"Weight Loss", short:"Steady, sustainable drop", num:"01",
+    calorieAdj:-500, targetLabel:"Target (deficit)",
+    macros:{protein:35,carbs:35,fat:30},
+    plates:2,
+    meals:{
+      nonveg:[
+        {time:"Breakfast", name:"Egg white omelette + oats", items:["4 egg whites + 1 whole egg","40g rolled oats","1 fruit (apple/banana)"]},
+        {time:"Lunch", name:"Grilled chicken + salad", items:["150g grilled chicken breast","Mixed greens + cucumber + olive oil","1 cup brown rice"]},
+        {time:"Snack", name:"Greek yogurt bowl", items:["150g Greek yogurt","5 almonds","Cinnamon"]},
+        {time:"Dinner", name:"Fish + vegetables", items:["150g baked fish","Steamed broccoli & carrots","Small sweet potato"]}
+      ],
+      veg:[
+        {time:"Breakfast", name:"Moong dal chilla + curd", items:["2 moong dal chillas","100g low-fat curd","1 fruit"]},
+        {time:"Lunch", name:"Paneer + salad bowl", items:["100g grilled paneer","Mixed salad + lemon","1 cup brown rice"]},
+        {time:"Snack", name:"Sprouts + nuts", items:["1 cup sprouts chaat","6 almonds"]},
+        {time:"Dinner", name:"Tofu stir-fry", items:["120g tofu stir-fry","Mixed vegetables","1 small millet roti"]}
+      ]
+    }
+  },
+  gain: {
+    label:"Weight Gain", short:"Clean, controlled surplus", num:"02",
+    calorieAdj:+400, targetLabel:"Target (surplus)",
+    macros:{protein:25,carbs:50,fat:25},
+    plates:3,
+    meals:{
+      nonveg:[
+        {time:"Breakfast", name:"Peanut butter oats + eggs", items:["60g oats + 1 tbsp peanut butter","3 whole eggs","1 banana"]},
+        {time:"Lunch", name:"Chicken rice bowl", items:["200g chicken","1.5 cups rice","Vegetables + ghee"]},
+        {time:"Snack", name:"Milk + nuts + dates", items:["1 glass whole milk","Mixed nuts","3 dates"]},
+        {time:"Dinner", name:"Fish + potatoes", items:["180g fish curry","2 rotis","Boiled potato"]}
+      ],
+      veg:[
+        {time:"Breakfast", name:"Paneer paratha + milk", items:["2 paneer parathas + ghee","1 glass milk"]},
+        {time:"Lunch", name:"Rajma rice bowl", items:["1.5 cups rajma","1.5 cups rice","Salad + ghee"]},
+        {time:"Snack", name:"Banana peanut smoothie", items:["Banana + peanut butter + milk shake"]},
+        {time:"Dinner", name:"Paneer + roti", items:["150g paneer sabzi","3 rotis","Curd"]}
+      ]
+    }
+  },
+  fat: {
+    label:"Fat Loss", short:"Sharper cut, keep muscle", num:"03",
+    calorieAdj:-350, targetLabel:"Target (cut)",
+    macros:{protein:40,carbs:30,fat:30},
+    plates:2,
+    meals:{
+      nonveg:[
+        {time:"Breakfast", name:"High-protein egg bowl", items:["5 egg whites + 1 yolk","1 slice whole grain toast","Avocado slice"]},
+        {time:"Lunch", name:"Chicken + quinoa", items:["150g grilled chicken","3/4 cup quinoa","Sauteed greens"]},
+        {time:"Snack", name:"Protein shake", items:["1 scoop whey + water","Handful berries"]},
+        {time:"Dinner", name:"Shrimp/fish stir-fry", items:["150g shrimp or fish","Mixed vegetables in light oil"]}
+      ],
+      veg:[
+        {time:"Breakfast", name:"Protein oats", items:["40g oats + 1 scoop protein","Chia seeds"]},
+        {time:"Lunch", name:"Chickpea + quinoa bowl", items:["1 cup chickpeas","3/4 cup quinoa","Roasted vegetables"]},
+        {time:"Snack", name:"Cottage cheese bowl", items:["100g cottage cheese","Cucumber + pepper"]},
+        {time:"Dinner", name:"Tofu + greens", items:["150g grilled tofu","Sauteed spinach & mushroom"]}
+      ]
+    }
+  },
+  build: {
+    label:"Bodybuilding", short:"Max muscle, high output", num:"04",
+    calorieAdj:+300, targetLabel:"Target (lean bulk)",
+    macros:{protein:35,carbs:45,fat:20},
+    plates:4,
+    meals:{
+      nonveg:[
+        {time:"Breakfast", name:"6-egg power breakfast", items:["3 whole eggs + 3 whites","60g oats","1 banana"]},
+        {time:"Lunch", name:"Chicken + rice + veg", items:["220g chicken breast","1.5 cups rice","Broccoli"]},
+        {time:"Snack", name:"Whey + rice cakes", items:["1.5 scoop whey","2 rice cakes + peanut butter"]},
+        {time:"Dinner", name:"Beef/chicken + sweet potato", items:["200g lean beef or chicken","1 large sweet potato","Green beans"]}
+      ],
+      veg:[
+        {time:"Breakfast", name:"Paneer bhurji + oats", items:["150g paneer bhurji","50g oats"]},
+        {time:"Lunch", name:"Soy chunk + rice bowl", items:["150g soy chunks curry","1.5 cups rice","Salad"]},
+        {time:"Snack", name:"Whey + banana", items:["1.5 scoop whey shake","1 banana"]},
+        {time:"Dinner", name:"Paneer/tofu + quinoa", items:["180g paneer or tofu","1 cup quinoa","Vegetables"]}
+      ]
+    }
+  },
+  general: {
+    label:"General Fitness", short:"Feel strong, stay consistent", num:"05",
+    calorieAdj:0, targetLabel:"Target (maintenance)",
+    macros:{protein:30,carbs:40,fat:30},
+    plates:1,
+    meals:{
+      nonveg:[
+        {time:"Breakfast", name:"Balanced egg plate", items:["2 whole eggs + 2 whites","1 slice toast","Fruit"]},
+        {time:"Lunch", name:"Chicken + rice + salad", items:["150g chicken","1 cup rice","Mixed salad"]},
+        {time:"Snack", name:"Yogurt + nuts", items:["150g yogurt","Mixed nuts"]},
+        {time:"Dinner", name:"Fish + vegetables + grain", items:["150g fish","Vegetables","1 small roti or rice"]}
+      ],
+      veg:[
+        {time:"Breakfast", name:"Vegetable poha + curd", items:["1 bowl poha","100g curd"]},
+        {time:"Lunch", name:"Dal + rice + sabzi", items:["1 cup dal","1 cup rice","Seasonal sabzi"]},
+        {time:"Snack", name:"Fruit + nuts", items:["1 fruit","Handful nuts"]},
+        {time:"Dinner", name:"Mixed veg + roti + curd", items:["Mixed vegetable curry","2 rotis","Curd"]}
+      ]
+    }
+  }
+};
+
+const WORKOUTS = {
+  loss:{
+    beginner:[
+      {day:"Mon",label:"Full Body",ex:["Bodyweight squats 3x15","Push-ups 3x10","Walking 20 min"]},
+      {day:"Tue",label:"Cardio",ex:["Brisk walk/cycle 30 min","Core circuit 3 rounds"]},
+      {day:"Wed",label:"Rest",ex:[],rest:true},
+      {day:"Thu",label:"Full Body",ex:["Lunges 3x12","Dumbbell rows 3x12","Plank 3x30s"]},
+      {day:"Fri",label:"Cardio",ex:["Interval walk-jog 25 min"]},
+      {day:"Sat",label:"Active Recovery",ex:["Yoga or stretching 20 min"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    intermediate:[
+      {day:"Mon",label:"Lower + Cardio",ex:["Goblet squats 4x12","Romanian deadlift 3x12","10 min incline walk"]},
+      {day:"Tue",label:"Upper Body",ex:["Push-ups 4x15","DB rows 4x12","Overhead press 3x12"]},
+      {day:"Wed",label:"HIIT",ex:["20 min interval training","Core finisher 3 rounds"]},
+      {day:"Thu",label:"Full Body Circuit",ex:["Kettlebell swings 4x15","Step-ups 3x12","Battle ropes 3x30s"]},
+      {day:"Fri",label:"Steady Cardio",ex:["35 min jog or cycle"]},
+      {day:"Sat",label:"Mobility",ex:["Yoga / stretching 30 min"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    advanced:[
+      {day:"Mon",label:"Lower Power",ex:["Barbell squats 5x8","RDL 4x10","Box jumps 3x8"]},
+      {day:"Tue",label:"Upper + Metcon",ex:["Bench press 4x10","Pull-ups 4x max","10 min AMRAP finisher"]},
+      {day:"Wed",label:"HIIT + Core",ex:["25 min sprints/intervals","Weighted core circuit"]},
+      {day:"Thu",label:"Full Body Circuit",ex:["Clean & press 4x8","Farmer carries 4x40m","Rowing sprints"]},
+      {day:"Fri",label:"Conditioning",ex:["40 min mixed cardio"]},
+      {day:"Sat",label:"Active Recovery",ex:["Mobility + light cardio 30 min"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ]
+  },
+  gain:{
+    beginner:[
+      {day:"Mon",label:"Full Body Strength",ex:["Squats 3x10","Bench press 3x10","Rows 3x10"]},
+      {day:"Tue",label:"Rest",ex:[],rest:true},
+      {day:"Wed",label:"Full Body Strength",ex:["Deadlift 3x8","Overhead press 3x10","Lat pulldown 3x10"]},
+      {day:"Thu",label:"Rest",ex:[],rest:true},
+      {day:"Fri",label:"Full Body Strength",ex:["Leg press 3x10","Incline press 3x10","Seated row 3x10"]},
+      {day:"Sat",label:"Light Activity",ex:["20 min walk"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    intermediate:[
+      {day:"Mon",label:"Push",ex:["Bench press 4x8","Overhead press 4x10","Dips 3x10"]},
+      {day:"Tue",label:"Pull",ex:["Deadlift 4x6","Barbell rows 4x10","Bicep curls 3x12"]},
+      {day:"Wed",label:"Legs",ex:["Squats 4x8","Leg press 4x10","Calf raises 4x15"]},
+      {day:"Thu",label:"Rest",ex:[],rest:true},
+      {day:"Fri",label:"Push",ex:["Incline press 4x10","Lateral raises 3x12","Triceps pushdown 3x12"]},
+      {day:"Sat",label:"Pull",ex:["Pull-ups 4x max","T-bar row 4x10","Face pulls 3x15"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    advanced:[
+      {day:"Mon",label:"Push (Heavy)",ex:["Bench press 5x5","Overhead press 4x6","Weighted dips 4x8"]},
+      {day:"Tue",label:"Pull (Heavy)",ex:["Deadlift 5x5","Weighted pull-ups 4x6","Barbell rows 4x8"]},
+      {day:"Wed",label:"Legs (Heavy)",ex:["Back squat 5x5","Romanian deadlift 4x8","Walking lunges 3x12"]},
+      {day:"Thu",label:"Push (Volume)",ex:["Incline press 4x10","Cable flys 3x12","Lateral raises 4x15"]},
+      {day:"Fri",label:"Pull (Volume)",ex:["Lat pulldown 4x12","Cable rows 4x12","Curls 3x15"]},
+      {day:"Sat",label:"Legs (Volume)",ex:["Leg press 4x15","Leg curls 4x12","Calf raises 4x20"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ]
+  },
+  fat:{
+    beginner:[
+      {day:"Mon",label:"Strength + Core",ex:["Squats 3x12","Push-ups 3x12","Plank 3x30s"]},
+      {day:"Tue",label:"HIIT",ex:["15 min interval cardio"]},
+      {day:"Wed",label:"Strength",ex:["Deadlift 3x10","Rows 3x12","Lunges 3x12"]},
+      {day:"Thu",label:"HIIT",ex:["15 min interval cardio"]},
+      {day:"Fri",label:"Strength",ex:["Overhead press 3x12","Squats 3x12","Core circuit"]},
+      {day:"Sat",label:"Steady Cardio",ex:["30 min walk/cycle"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    intermediate:[
+      {day:"Mon",label:"Upper Strength",ex:["Bench press 4x8","Rows 4x10","Face pulls 3x15"]},
+      {day:"Tue",label:"HIIT Cardio",ex:["25 min intervals"]},
+      {day:"Wed",label:"Lower Strength",ex:["Squats 4x8","RDL 4x10","Lunges 3x12"]},
+      {day:"Thu",label:"HIIT Cardio",ex:["25 min intervals"]},
+      {day:"Fri",label:"Full Body",ex:["Deadlift 4x6","Overhead press 4x8","Core finisher"]},
+      {day:"Sat",label:"Steady Cardio",ex:["40 min cycle/run"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    advanced:[
+      {day:"Mon",label:"Push + Metcon",ex:["Bench press 4x6","Dips 4x10","10 min AMRAP"]},
+      {day:"Tue",label:"HIIT Sprint",ex:["30 min sprint intervals"]},
+      {day:"Wed",label:"Pull + Core",ex:["Weighted pull-ups 4x8","Rows 4x10","Weighted plank"]},
+      {day:"Thu",label:"HIIT Sprint",ex:["30 min sprint intervals"]},
+      {day:"Fri",label:"Legs + Metcon",ex:["Squats 4x8","Box jumps 4x10","Finisher circuit"]},
+      {day:"Sat",label:"Conditioning",ex:["45 min mixed cardio"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ]
+  },
+  build:{
+    beginner:[
+      {day:"Mon",label:"Chest & Triceps",ex:["Bench press 3x10","Incline DB press 3x10","Triceps pushdown 3x12"]},
+      {day:"Tue",label:"Back & Biceps",ex:["Lat pulldown 3x10","Seated row 3x10","Bicep curls 3x12"]},
+      {day:"Wed",label:"Legs",ex:["Leg press 3x10","Leg extension 3x12","Calf raises 3x15"]},
+      {day:"Thu",label:"Shoulders",ex:["Overhead press 3x10","Lateral raises 3x12","Shrugs 3x12"]},
+      {day:"Fri",label:"Full Body Pump",ex:["Squats 3x10","Push-ups 3x12","Rows 3x10"]},
+      {day:"Sat",label:"Core & Cardio",ex:["Core circuit","20 min light cardio"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    intermediate:[
+      {day:"Mon",label:"Chest & Triceps",ex:["Bench press 4x8","Incline flys 3x12","Skull crushers 3x12"]},
+      {day:"Tue",label:"Back & Biceps",ex:["Deadlift 4x6","Barbell rows 4x10","Hammer curls 3x12"]},
+      {day:"Wed",label:"Legs",ex:["Squats 4x8","Leg press 4x12","Walking lunges 3x12"]},
+      {day:"Thu",label:"Shoulders & Abs",ex:["Overhead press 4x8","Lateral raises 4x15","Weighted crunches 3x15"]},
+      {day:"Fri",label:"Arms",ex:["Close-grip bench 4x10","Preacher curls 4x10","Cable pushdowns 3x15"]},
+      {day:"Sat",label:"Weak Point Focus",ex:["Chosen lift 4x8","Accessory pump work"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    advanced:[
+      {day:"Mon",label:"Chest (Heavy+Pump)",ex:["Bench press 5x5","Incline press 4x8","Cable flys 4x15"]},
+      {day:"Tue",label:"Back (Heavy+Pump)",ex:["Deadlift 5x5","Weighted pull-ups 4x8","Cable rows 4x15"]},
+      {day:"Wed",label:"Legs (Heavy+Pump)",ex:["Back squat 5x5","Hack squat 4x10","Leg curls 4x15"]},
+      {day:"Thu",label:"Shoulders",ex:["Overhead press 5x5","Arnold press 4x10","Lateral raises 4x20"]},
+      {day:"Fri",label:"Arms",ex:["Weighted dips 4x8","Barbell curls 4x10","Triceps rope 4x15"]},
+      {day:"Sat",label:"Posterior Chain",ex:["RDL 4x10","Good mornings 3x12","Back extensions 3x15"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ]
+  },
+  general:{
+    beginner:[
+      {day:"Mon",label:"Full Body",ex:["Squats 3x12","Push-ups 3x10","Rows 3x10"]},
+      {day:"Tue",label:"Cardio + Mobility",ex:["20 min walk","Stretch routine"]},
+      {day:"Wed",label:"Rest",ex:[],rest:true},
+      {day:"Thu",label:"Full Body",ex:["Lunges 3x12","Overhead press 3x10","Plank 3x30s"]},
+      {day:"Fri",label:"Cardio",ex:["25 min cycle or walk"]},
+      {day:"Sat",label:"Fun Activity",ex:["Sport, hike, or swim"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    intermediate:[
+      {day:"Mon",label:"Upper Body",ex:["Bench press 3x10","Rows 3x10","Lateral raises 3x12"]},
+      {day:"Tue",label:"Cardio",ex:["30 min run or cycle"]},
+      {day:"Wed",label:"Lower Body",ex:["Squats 3x10","RDL 3x10","Calf raises 3x15"]},
+      {day:"Thu",label:"Rest",ex:[],rest:true},
+      {day:"Fri",label:"Full Body",ex:["Deadlift 3x8","Push-ups 3x15","Core circuit"]},
+      {day:"Sat",label:"Cardio + Mobility",ex:["30 min cardio","Stretch/yoga"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ],
+    advanced:[
+      {day:"Mon",label:"Push",ex:["Bench press 4x8","Overhead press 4x10","Dips 3x12"]},
+      {day:"Tue",label:"Pull",ex:["Deadlift 4x6","Pull-ups 4x max","Rows 4x10"]},
+      {day:"Wed",label:"Legs",ex:["Squats 4x8","Lunges 3x12","Leg curls 3x12"]},
+      {day:"Thu",label:"Conditioning",ex:["30 min HIIT or run"]},
+      {day:"Fri",label:"Full Body",ex:["Clean & press 4x8","Core circuit","Farmer carries"]},
+      {day:"Sat",label:"Active Recovery",ex:["Mobility + light cardio"]},
+      {day:"Sun",label:"Rest",ex:[],rest:true}
+    ]
+  }
+};
+
+const TIPS = [
+  "Protein first, at every meal — it protects muscle no matter which goal you're chasing.",
+  "Progress isn't a straight line. Judge your week, not your day.",
+  "Sleep is training. Under 7 hours undoes a lot of what the gym builds.",
+  "You can't out-train a bad diet, but you also can't out-diet a missed workout habit.",
+  "Track trend, not the single number. Weight moves with water, salt, and sleep too.",
+  "Consistency at 80% beats perfection you can't sustain past week three."
+];
+
+/* ---------- STATE ---------- */
+let state = {
+  goal:"loss",
+  sex:"male",
+  diet:"nonveg",
+  level:"beginner",
+  logs:[] // {date, weight}
+};
+
+/* ---------- RENDER: GOALS ---------- */
+const goalGrid = document.getElementById('goalGrid');
+function renderGoals(){
+  goalGrid.innerHTML = "";
+  Object.entries(GOALS).forEach(([key,g])=>{
+    const card = document.createElement('button');
+    card.className = 'goal-card' + (state.goal===key ? ' active':'');
+    card.innerHTML = `<span class="gnum">${g.num}</span><h4>${g.label}</h4><p>${g.short}</p>`;
+    card.addEventListener('click', ()=>{ state.goal = key; renderAll(); });
+    goalGrid.appendChild(card);
+  });
+}
+
+/* ---------- BARBELL SIGNATURE ---------- */
+function renderBarbell(){
+  const goal = GOALS[state.goal];
+  document.getElementById('rigGoalLabel').textContent = goal.label.toLowerCase();
+  const L = document.getElementById('plateSetL');
+  const R = document.getElementById('plateSetR');
+  L.innerHTML = ""; R.innerHTML = "";
+  const count = goal.plates;
+  const colors = ['#F0933D','#5FBFA3','#8B98F5','#C9CDD6'];
+  for(let i=0;i<count;i++){
+    const h = 50 + i*8;
+    const w = 10;
+    const xL = 24 - i*13;
+    const xR = 356 + i*13 - w;
+    const plateL = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    plateL.setAttribute('x', xL); plateL.setAttribute('y', 80-h/2);
+    plateL.setAttribute('width', w); plateL.setAttribute('height', h);
+    plateL.setAttribute('rx', 3);
+    plateL.setAttribute('fill', colors[i % colors.length]);
+    plateL.style.opacity = 0;
+    plateL.style.transition = 'opacity .35s ease, transform .35s ease';
+    L.appendChild(plateL);
+    const plateR = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    plateR.setAttribute('x', xR); plateR.setAttribute('y', 80-h/2);
+    plateR.setAttribute('width', w); plateR.setAttribute('height', h);
+    plateR.setAttribute('rx', 3);
+    plateR.setAttribute('fill', colors[i % colors.length]);
+    plateR.style.opacity = 0;
+    plateR.style.transition = 'opacity .35s ease, transform .35s ease';
+    R.appendChild(plateR);
+    setTimeout(()=>{ plateL.style.opacity = 1; plateR.style.opacity = 1; }, i*90);
+  }
+}
+
+/* ---------- CALCULATOR ---------- */
+const sexSeg = document.getElementById('sexSeg');
+sexSeg.querySelectorAll('button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    sexSeg.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    state.sex = btn.dataset.val;
+    runCalc();
+  });
+});
+['age','weight','height','activity'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', runCalc);
+  document.getElementById(id).addEventListener('change', runCalc);
+});
+
+function runCalc(){
+  const age = parseFloat(document.getElementById('age').value) || 0;
+  const weight = parseFloat(document.getElementById('weight').value) || 0;
+  const height = parseFloat(document.getElementById('height').value) || 0;
+  const activity = parseFloat(document.getElementById('activity').value) || 1.2;
+  if(!age || !weight || !height){ return; }
+
+  const hM = height/100;
+  const bmi = weight / (hM*hM);
+  document.getElementById('outBmi').textContent = bmi.toFixed(1);
+
+  let tag, tagColor;
+  if(bmi < 18.5){ tag='Underweight'; }
+  else if(bmi < 25){ tag='Healthy range'; }
+  else if(bmi < 30){ tag='Overweight'; }
+  else { tag='Obese range'; }
+  document.getElementById('bmiTag').textContent = tag;
+
+  let bmr;
+  if(state.sex === 'male'){
+    bmr = 10*weight + 6.25*height - 5*age + 5;
+  } else {
+    bmr = 10*weight + 6.25*height - 5*age - 161;
+  }
+  document.getElementById('outBmr').innerHTML = Math.round(bmr) + ' <small>kcal/day</small>';
+
+  const tdee = bmr * activity;
+  document.getElementById('outTdee').innerHTML = Math.round(tdee) + ' <small>kcal/day</small>';
+
+  const goal = GOALS[state.goal];
+  const target = tdee + goal.calorieAdj;
+  document.getElementById('targetLabel').textContent = goal.targetLabel;
+  document.getElementById('outTarget').innerHTML = Math.round(target) + ' <small>kcal/day</small>';
+}
+
+/* ---------- DIET ---------- */
+const dietToggle = document.getElementById('dietToggle');
+dietToggle.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    dietToggle.querySelectorAll('.pill').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    state.diet = btn.dataset.diet;
+    renderDiet();
+  });
+});
+
+function renderDiet(){
+  const goal = GOALS[state.goal];
+  const meals = goal.meals[state.diet];
+  const mealGrid = document.getElementById('mealGrid');
+  mealGrid.innerHTML = "";
+  meals.forEach(m=>{
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    card.innerHTML = `<div class="mtime">${m.time}</div><h4>${m.name}</h4><ul>${m.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    mealGrid.appendChild(card);
+  });
+
+  const macros = goal.macros;
+  const macroBar = document.getElementById('macroBar');
+  macroBar.innerHTML = `
+    <span style="width:${macros.protein}%;background:var(--rust);"></span>
+    <span style="width:${macros.carbs}%;background:var(--sage);"></span>
+    <span style="width:${macros.fat}%;background:var(--amethyst);"></span>
+  `;
+  document.getElementById('macroLegend').innerHTML = `
+    <span><span class="dot" style="background:var(--rust);"></span>Protein ${macros.protein}%</span>
+    <span><span class="dot" style="background:var(--sage);"></span>Carbs ${macros.carbs}%</span>
+    <span><span class="dot" style="background:var(--amethyst);"></span>Fat ${macros.fat}%</span>
+  `;
+}
+
+/* ---------- WORKOUT ---------- */
+const levelToggle = document.getElementById('levelToggle');
+levelToggle.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    levelToggle.querySelectorAll('.pill').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    state.level = btn.dataset.level;
+    renderWorkout();
+  });
+});
+
+function renderWorkout(){
+  const plan = WORKOUTS[state.goal][state.level];
+  const splitGrid = document.getElementById('splitGrid');
+  splitGrid.innerHTML = "";
+  plan.forEach(d=>{
+    const card = document.createElement('div');
+    card.className = 'day-card' + (d.rest ? ' rest' : '');
+    if(d.rest){
+      card.innerHTML = `<div>${d.day} — Rest day</div>`;
+    } else {
+      card.innerHTML = `<div class="dlabel">${d.day}</div><h4>${d.label}</h4><ul>${d.ex.map(e=>`<li>${e}</li>`).join('')}</ul>`;
+    }
+    splitGrid.appendChild(card);
+  });
+}
+
+/* ---------- PROGRESS ---------- */
+document.getElementById('addLog').addEventListener('click', ()=>{
+  const dateVal = document.getElementById('logDate').value;
+  const weightVal = parseFloat(document.getElementById('logWeight').value);
+  if(!dateVal || !weightVal){ return; }
+  state.logs.push({date:dateVal, weight:weightVal});
+  state.logs.sort((a,b)=> new Date(a.date) - new Date(b.date));
+  document.getElementById('logWeight').value = "";
+  renderProgress();
+});
+
+function renderProgress(){
+  const logList = document.getElementById('logList');
+  logList.innerHTML = "";
+  [...state.logs].reverse().forEach(l=>{
+    const row = document.createElement('div');
+    row.innerHTML = `<span>${l.date}</span><span>${l.weight} kg</span>`;
+    logList.appendChild(row);
+  });
+
+  const holder = document.getElementById('chartHolder');
+  if(state.logs.length < 2){
+    holder.innerHTML = `<div class="empty-state">Log at least two entries to see your trend line.</div>`;
+    return;
+  }
+  const w = 480, h = 220, pad = 30;
+  const weights = state.logs.map(l=>l.weight);
+  const min = Math.min(...weights) - 1;
+  const max = Math.max(...weights) + 1;
+  const xStep = (w - pad*2) / (state.logs.length - 1);
+  const points = state.logs.map((l,i)=>{
+    const x = pad + i*xStep;
+    const y = h - pad - ((l.weight - min) / (max - min)) * (h - pad*2);
+    return [x,y];
+  });
+  const pathD = points.map((p,i)=> (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const dots = points.map(p=> `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--rust)" stroke="var(--paper)" stroke-width="1.5"/>`).join('');
+
+  holder.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}">
+      <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--line)" stroke-width="1"/>
+      <path d="${pathD}" fill="none" stroke="var(--sage)" stroke-width="2.5"/>
+      ${dots}
+    </svg>
+  `;
+}
+
+/* ---------- TIPS ---------- */
+function renderTips(){
+  const strip = document.getElementById('tipsStrip');
+  const jewels = ['#F0933D','#5FBFA3','#8B98F5','#C9CDD6'];
+  strip.innerHTML = "";
+  TIPS.forEach((t,i)=>{
+    const c = jewels[i % jewels.length];
+    const card = document.createElement('div');
+    card.className = 'tip-card';
+    card.style.borderLeftColor = c;
+    card.innerHTML = `<div class="tnum" style="color:${c};">${String(i+1).padStart(2,'0')}</div><p>${t}</p>`;
+    strip.appendChild(card);
+  });
+}
+
+/* ---------- INIT ---------- */
+function renderAll(){
+  renderGoals();
+  renderBarbell();
+  runCalc();
+  renderDiet();
+  renderWorkout();
+}
+renderAll();
+renderProgress();
+renderTips();
+
+// default today's date in log form
+document.getElementById('logDate').valueAsDate = new Date();
+
+// register service worker for offline/installable support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {
+      // fails silently if sw.js isn't served from the same folder yet
+    });
+  });
+}
+</script>
+</body>
+</html>
